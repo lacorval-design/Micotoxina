@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Micotoxinas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f0f4f8;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #6366f1;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .progress {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .progress-bar {
+            background: #6366f1;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        .question {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #1f2937;
+        }
+        .option {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option:hover {
+            background: #f3f4f6;
+            border-color: #6366f1;
+        }
+        .option.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+        .option.incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .explanation {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+        .results {
+            text-align: center;
+            padding: 20px;
+        }
+        .score {
+            font-size: 60px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .pass { color: #10b981; }
+        .fail { color: #ef4444; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Micotoxinas y Micotoxicosis</h1>
+        <p style="text-align: center; color: #6b7280;">Módulo de Evaluación</p>
+        
+        <div class="progress">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        
+        <div id="quiz">
+            <p style="color: #6b7280; font-size: 14px;">Pregunta <span id="current">1</span> de 4</p>
+            <div class="question" id="question"></div>
+            <div id="options"></div>
+            <div id="explanation" class="explanation hidden"></div>
+            <button id="nextBtn" onclick="next()" disabled>Siguiente</button>
+        </div>
+        
+        <div id="results" class="results hidden">
+            <div class="score" id="scoreDisplay"></div>
+            <h2 id="resultTitle"></h2>
+            <p id="resultText"></p>
+            <p>Respuestas correctas: <strong><span id="correct"></span>/4</strong></p>
+            <button onclick="location.reload()">Reintentar</button>
+        </div>
+    </div>
+
+    <script>
+        var questions = [
+            {
+                q: "¿Qué son las micotoxinas?",
+                opts: [
+                    "Bacterias que crecen en los alimentos",
+                    "Metabolitos secundarios tóxicos producidos por hongos",
+                    "Virus que contaminan los cereales",
+                    "Proteínas producidas por las plantas"
+                ],
+                ans: 1,
+                exp: "Las micotoxinas son metabolitos secundarios tóxicos producidos por ciertos hongos (mohos) que pueden contaminar alimentos y piensos."
+            },
+            {
+                q: "¿Cuál es la diferencia principal entre micotoxicosis primaria y secundaria?",
+                opts: [
+                    "La primaria es más grave que la secundaria",
+                    "La primaria ocurre por consumo directo de alimentos contaminados; la secundaria por consumo de productos animales",
+                    "La primaria afecta a animales; la secundaria a humanos",
+                    "La primaria es causada por hongos; la secundaria por bacterias"
+                ],
+                ans: 1,
+                exp: "La micotoxicosis primaria se produce cuando consumimos directamente vegetales contaminados. La secundaria ocurre cuando consumimos productos de animales que comieron alimentos contaminados."
+            },
+            {
+                q: "¿Cuál es un ejemplo de micotoxicosis secundaria?",
+                opts: [
+                    "Consumir maíz contaminado con aflatoxinas",
+                    "Beber leche de vacas que comieron forraje contaminado",
+                    "Inhalar esporas de hongos",
+                    "Comer pan con moho visible"
+                ],
+                ans: 1,
+                exp: "La leche de animales que consumieron alimentos contaminados puede contener micotoxinas, causando micotoxicosis secundaria (carry-over)."
+            },
+            {
+                q: "¿Qué efectos pueden causar las micotoxinas?",
+                opts: [
+                    "Solo efectos digestivos leves",
+                    "Únicamente alergias respiratorias",
+                    "Efectos teratogénicos, carcinogénicos, inmunosupresores y estrogénicos",
+                    "Solamente afectan a animales"
+                ],
+                ans: 2,
+                exp: "Las micotoxinas causan múltiples efectos graves: teratogénicos (defectos congénitos), carcinogénicos (cáncer), inmunosupresores y estrogénicos."
+            }
+        ];
+        
+        var current = 0;
+        var selected = null;
+        var score = 0;
+        
+        function show() {
+            var q = questions[current];
+            document.getElementById('current').textContent = current + 1;
+            document.getElementById('question').textContent = q.q;
+            document.getElementById('progress').style.width = ((current + 1) / 4 * 100) + '%';
+            
+            var html = '';
+            for (var i = 0; i < q.opts.length; i++) {
+                html += '<div class="option" onclick="select(' + i + ')" id="opt' + i + '">' + q.opts[i] + '</div>';
+            }
+            document.getElementById('options').innerHTML = html;
+            document.getElementById('explanation').className = 'explanation hidden';
+            document.getElementById('nextBtn').disabled = true;
+            selected = null;
+        }
+        
+        function select(i) {
+            if (selected !== null) return;
+            selected = i;
+            var q = questions[current];
+            
+            if (i === q.ans) {
+                score++;
+                document.getElementById('opt' + i).className = 'option correct';
+            } else {
+                document.getElementById('opt' + i).className = 'option incorrect';
+                document.getElementById('opt' + q.ans).className = 'option correct';
+            }
+            
+            for (var j = 0; j < q.opts.length; j++) {
+                document.getElementById('opt' + j).className += ' disabled';
+            }
+            
+            document.getElementById('explanation').className = 'explanation';
+            document.getElementById('explanation').innerHTML = '<strong>💡 Explicación:</strong><br>' + q.exp;
+            document.getElementById('nextBtn').disabled = false;
+        }
+        
+        function next() {
+            current++;
+            if (current < questions.length) {
+                show();
+            } else {
+                showResults();
+            }
+        }
+        
+        function showResults() {
+            document.getElementById('quiz').className = 'hidden';
+            document.getElementById('results').className = 'results';
+            
+            var pct = Math.round(score / 4 * 100);
+            var pass = pct >= 70;
+            
+            document.getElementById('scoreDisplay').textContent = pct + '%';
+            document.getElementById('scoreDisplay').className = 'score ' + (pass ? 'pass' : 'fail');
+            document.getElementById('resultTitle').textContent = pass ? '¡Felicitaciones! 🎉' : 'Sigue estudiando 📚';
+            document.getElementById('resultText').textContent = pass ? 'Has aprobado el módulo' : 'Necesitas repasar (mínimo 70%)';
+            document.getElementById('correct').textContent = score;
+        }
+        
+        show();
+    </script>
+</body>
+</html>
